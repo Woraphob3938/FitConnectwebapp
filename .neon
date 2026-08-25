@@ -1,0 +1,10 @@
+﻿{
+  "_init": {
+    "features": [
+      "database",
+      "auth"
+    ]
+  },
+  "orgId": "org-wild-sky-59301502",
+  "projectId": "fragrant-silence-84816900"
+}
