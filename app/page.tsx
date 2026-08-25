@@ -15,7 +15,7 @@ import Skeleton from "@/components/ui/skeleton";
  */
 export default function Home() {
   return (
-    <main className="flex-1">
+    <section className="flex-1">
       <Container className="py-16 sm:py-24">
         <div className="max-w-2xl">
           <h1 className="text-4xl font-bold tracking-tight text-ink sm:text-5xl">
@@ -54,6 +54,6 @@ export default function Home() {
           </CardContent>
         </Card>
       </Container>
-    </main>
+    </section>
   );
 }

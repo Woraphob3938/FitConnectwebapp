@@ -50,10 +50,8 @@ try {
   console.log(pass ? "CONSTRAINT TEST PASS" : "CONSTRAINT TEST FAIL");
   process.exit(pass ? 0 : 1);
 } finally {
-  await sql`DELETE FROM bookings WHERE client_id = ${clientId}`;
-  await sql`DELETE FROM trainer_profiles WHERE id IN (
-    SELECT trainer_profile_id FROM trainer_profiles WHERE profile_id = ${trainerId}
-  )`.catch(() => {});
+  // Order matters: bookings → trainer_profiles → profiles.
+  await sql`DELETE FROM bookings WHERE client_id = ${clientId}`.catch(() => {});
   await sql`DELETE FROM trainer_profiles WHERE profile_id = ${trainerId}`.catch(() => {});
   await sql`DELETE FROM profiles WHERE id IN (${clientId}, ${trainerId})`.catch(() => {});
 }
