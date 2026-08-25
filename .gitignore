@@ -37,6 +37,10 @@ yarn-error.log*
 # impeccable local config (machine-specific)
 .impeccable/config.local.json
 
+# DeepSeek Harness local session logs (contain full file snapshots — never commit)
+session.jsonl
+dsh-*.log
+
 # vercel
 .vercel
 

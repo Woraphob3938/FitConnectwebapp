@@ -205,8 +205,10 @@ are `text`; see the type audit in §22.
     at feature time; Neon Object Storage is a candidate but is a separate
     deferred decision)
   - `status cert_status NOT NULL DEFAULT 'pending'`
-  - `reviewed_by text NULL REFERENCES profiles(id)` — the admin who decided;
-    **type matches `profiles.id`** (Revision 2 fix)
+  - `reviewed_by text NULL REFERENCES profiles(id) ON DELETE NO ACTION` — the
+    admin who decided; **type matches `profiles.id`** (Revision 2 fix);
+    ON DELETE behavior declared explicitly (NO ACTION = admin rows are never
+    hard-deleted in v1)
   - `reviewed_at timestamptz NULL`, `rejection_reason text NULL`
 - **Constraint:** `(status <> 'rejected') OR (rejection_reason IS NOT NULL AND reviewed_by IS NOT NULL)`
 - **Indexes:** `(trainer_profile_id, status)`; partial index on
@@ -318,6 +320,8 @@ are `text`; see the type audit in §22.
   - `created_at`, `updated_at`
 - **Partial unique constraint:** one non-terminal attempt per booking:
   UNIQUE `(booking_id) WHERE status IN ('pending','processing')`.
+- **Index:** general `(booking_id)` for historical attempts per booking
+  (the booking-detail view); Postgres does not auto-index FK columns.
 - **Invariants:** amounts verified server-side against provider data; webhooks
   signature-verified before writes (a replayed/duplicate webhook is absorbed
   idempotently via `provider_ref`); a success flips `bookings.status` to
@@ -387,6 +391,9 @@ are `text`; see the type audit in §22.
   same transaction** as the triggering write. Aggregates are derived data:
   a scheduled recompute job can rebuild them from `reviews` at any time, which
   is also the drift-recovery path.
+- **Indexes:** UNIQUE `booking_id` (above); `(trainer_profile_id, created_at DESC)`
+  — the trainer-profile reviews query path; without it the profile page's
+  review list degrades to a sequential scan.
 - Edit-window rules beyond "one per completed booking":
   **OPEN PRODUCT DECISION #9**.
 
@@ -504,7 +511,11 @@ Principles: ownership cascades; history restricts; moderation softens.
   hygiene; they are not a v1 code path.
 - Hard DELETE is rare elsewhere too: trainers deactivate listings
   (`status='suspended'`); reviews/messages hide rather than vanish;
-  payments/reviews can't be deleted at all.
+  payments/reviews can't be deleted at all. **Scope of these guarantees:** they
+  are application-layer **policy** enforced by server-side transition guards —
+  not database physics; a privileged raw SQL `UPDATE`/`DELETE` would succeed.
+  Optional trigger-based hardening (blocking illegal transitions at the DB)
+  is parked with `admin_audit_log` in §20.
 - Updates go through server-side transition guards (state machines §14–15);
   no unrestricted UPDATE reaches these tables from request handlers.
 - `ON UPDATE` behavior: default (NO ACTION); identity ids are immutable anyway.
@@ -604,6 +615,9 @@ pending → processing → succeeded ──→ (later) refunded | partially_refu
   and duplicate events.
 - Refunds update the same payment row in v1; a separate refunds ledger is §20
   if partial/multi-refunds become real.
+- Whether `partially_refunded → refunded` (full refund after a partial one) is
+  a legal transition is **undefined until OPEN PRODUCT DECISION #4 lands**;
+  v1 code must not assume it either way.
 
 ## 16. Messaging Model
 
@@ -653,7 +667,8 @@ pending → processing → succeeded ──→ (later) refunded | partially_refu
 1. Text search indexes (pg_trgm/GIN) when trainer search ships.
 2. `refunds` ledger table if multi/partial refunds become real.
 3. `booking_items` if a service/package catalog requirement exists (#3).
-4. `admin_audit_log` for privileged actions.
+4. `admin_audit_log` for privileged actions; optional DB triggers that harden
+   certification/payment/review immutability beyond the application boundary.
 5. RLS policies under a restricted app role (§13).
 6. Push/email delivery outbox for notifications (#10).
 7. Read replicas for analytics; Neon branching already isolates dev data.
@@ -675,7 +690,7 @@ pending → processing → succeeded ──→ (later) refunded | partially_refu
   auth user id (`text`) without cross-schema FK; **every user-reference column
   is `text`** — Revision 2 corrected `trainer_profiles.profile_id` and
   `certifications.reviewed_by` from `bigint` (§22 audit).
-- 14 tables covering every documented domain; nothing speculative
+- **16 tables** covering every documented domain; nothing speculative
   (`.clinerules` §06). One booking = one session for v1.
 - Single primary role per account (`user`/`trainer`/`admin`), server-granted,
   server-enforced; trainer onboarding flow documented (§13).
@@ -805,7 +820,7 @@ All columns referencing `profiles.id text`:
 | Column | Declared type | Status |
 | --- | --- | --- |
 | `trainer_profiles.profile_id` | ~~bigint~~ → `text` | **fixed (critical)** |
-| `certifications.reviewed_by` | ~~bigint~~ → `text` | **fixed (critical)** |
+| `certifications.reviewed_by` | ~~bigint~~ → `text` | **fixed (critical)** · ON DELETE NO ACTION now explicit |
 | `bookings.client_id` | text | ok |
 | `bookings.cancelled_by` | text | ok |
 | `reviews.author_id` | text | ok |
