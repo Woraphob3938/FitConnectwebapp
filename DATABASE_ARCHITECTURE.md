@@ -1,12 +1,12 @@
 # FitConnect — DATABASE_ARCHITECTURE.md
 
-> Status: design only. No tables, migrations, or ORM code exist yet.
-> Revision 2 — incorporates the independent architecture review (DeepSeek Harness
-> + Ox Alpha) and the developer directives that resolved its critical findings.
-> Sources of truth: `.clinerules` (authoritative rules), `AGENTS.md`, `PRODUCT.md`,
-> `DESIGN.md`, official Neon skills (`.agents/skills/neon-postgres`, `.agents/skills/neon`),
-> plus developer-approved decisions recorded in §21.
-> Anything not supported by those sources is marked **OPEN PRODUCT DECISION**.
+> Status: **schema implemented** (Drizzle ORM 0.45 / drizzle-kit generate;
+> initial migration applied to the `dev` branch and production, verified by
+> scripts/verify-schema.mjs + scripts/test-overlap.mjs). This document remains
+> the architecture contract for all future migrations.
+> Revision 2 incorporates the independent architecture review (DeepSeek Harness
+> + Ox Alpha) and developer directives that resolved its critical findings
+> (§21); Revision 3 adds implementation decisions D15–D16 (§21).
 
 ## 1. Architecture Principles
 
@@ -812,6 +812,20 @@ Per `.clinerules` §54 — Decision / Reason / Trade-offs:
   `.clinerules` §01 order the journey pay → confirmation; removes the
   unpaid-confirmed ambiguity flagged in review. Trade-off: trainer decline
   post-payment becomes a cancellation with potential refund (policy OPEN #4).
+- **D15 — One consolidated initial migration** (`drizzle/0000_sharp_wasp.sql`)
+  instead of 11 staged migrations. Reason: drizzle-kit derives the correct
+  acyclic order from the schema graph; staging adds no isolation before launch,
+  and the highest-risk piece (bookings exclusion) is verified in isolation by
+  `scripts/test-overlap.mjs`. Trade-off: a large first migration; every later
+  change ships as an incremental generated diff.
+- **D16 — Custom neon-http applier** (`scripts/db-apply.mjs`) instead of
+  `drizzle-kit migrate`. Reason: this environment blocks the WebSocket
+  transport to the direct endpoint, which kit's serverless driver requires;
+  the applier reuses kit's own `--> statement-breakpoint` splitting, tracks
+  applied files in `drizzle_fitconnect_migrations`, and offers `--reset` for
+  disposable dev branches. Trade-off: statements commit sequentially (not as
+  one transaction) — a failed apply is recovered by reset+reapply on dev.
+
 
 ## 22. Referential Type Audit (Revision 2)
 
