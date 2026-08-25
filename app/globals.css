@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/*
+ * FitConnect design tokens (single source of truth).
+ * Defined once here via Tailwind v4's CSS-first @theme — never scatter raw
+ * hex values in components. Utilities generated from these:
+ * bg-brand, text-brand, border-line, text-ink, bg-surface-muted, ...
+ */
+@theme {
+  /*
+   * Typography — Sarabun is the primary UI font (Thai first-class),
+   * loaded via next/font/google in app/layout.tsx.
+   */
+  --font-sans: var(--font-sarabun), ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand greens */
+  --color-brand: #15803d;
+  --color-brand-bright: #16a34a;
+  --color-brand-soft: #22c55e;
+  --color-brand-tint: #f0fdf4;
+  --color-brand-tint-soft: #f7fdf9;
+
+  /* Surfaces */
+  --color-background: #ffffff;
+  --color-surface-muted: #f8fafc;
+
+  /* Lines */
+  --color-line: #e2e8f0;
+
+  /* Text */
+  --color-ink: #111827;
+  --color-ink-muted: #64748b;
+
+  /* States */
+  --color-danger: #dc2626;
+  --color-warning: #d97706;
+  --color-success: #16a34a;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-ink);
+}
