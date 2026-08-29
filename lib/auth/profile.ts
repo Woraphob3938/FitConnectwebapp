@@ -32,7 +32,8 @@ export async function getSessionWithProfile() {
         .insert(profiles)
         .values({
           id: session.user.id,
-          displayName: session.user.name ?? (isTrainer ? "เทรนเนอร์" : "ผู้ใช้"),
+          displayName:
+            session.user.name?.trim() || (isTrainer ? "เทรนเนอร์" : "ผู้ใช้"),
           role: isTrainer ? "trainer" : "user",
         })
         .onConflictDoNothing();

@@ -292,7 +292,6 @@ export default function SignUpView() {
 
       {/* Neon Auth View Form */}
       <AuthView
-        key={role}
         path="sign-up"
         localization={localization}
         className="max-w-none gap-0 border-0 bg-transparent py-0 shadow-none"
