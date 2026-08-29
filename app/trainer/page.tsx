@@ -56,7 +56,13 @@ export default async function TrainerDashboardPage() {
             ยินดีต้อนรับคุณ {trainer.displayName} · จัดการคำขอจอง ตารางสอน และกิจกรรม
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/trainer/certifications"
+            className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg border border-brand px-4 text-xs font-semibold text-brand hover:bg-brand-tint-soft sm:text-sm"
+          >
+            จัดการใบรับรอง
+          </Link>
           <Link
             href={`/trainers/${trainer.slug}`}
             className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-lg border border-line px-4 text-xs font-semibold text-ink hover:bg-surface-muted sm:text-sm"

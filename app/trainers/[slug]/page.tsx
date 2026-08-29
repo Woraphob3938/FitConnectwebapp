@@ -126,6 +126,11 @@ export default async function TrainerProfilePage({ params }: Props) {
                       <div className="min-w-0">
                         <p className="font-medium text-ink">{cert.name}</p>
                         <p className="text-sm text-ink-muted">{cert.issuer}</p>
+                        {cert.credentialNumber && (
+                          <p className="mt-0.5 text-xs text-ink-muted">
+                            เลขที่ใบรับรอง {cert.credentialNumber}
+                          </p>
+                        )}
                         {(cert.issuedOn || cert.expiresOn) && (
                           <p className="mt-0.5 text-xs text-ink-muted">
                             {cert.issuedOn && `ออกให้ ${formatDateTh(cert.issuedOn)}`}

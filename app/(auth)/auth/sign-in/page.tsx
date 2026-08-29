@@ -132,7 +132,7 @@ export default function SignInPage() {
               <span className="font-bold text-brand">•</span>
               <span>
                 <strong className="font-semibold text-ink">กรณีลืมรหัสผ่าน:</strong> สามารถกดลิงก์{" "}
-                <span className="font-semibold text-brand">"ลืมรหัสผ่าน?"</span> เพื่อรับอีเมลตั้งรหัสผ่านใหม่
+                <span className="font-semibold text-brand">“ลืมรหัสผ่าน?”</span> เพื่อรับอีเมลตั้งรหัสผ่านใหม่
               </span>
             </li>
           </ul>

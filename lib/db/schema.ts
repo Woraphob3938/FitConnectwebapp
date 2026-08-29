@@ -179,6 +179,7 @@ export const certifications = pgTable(
       .references(() => trainerProfiles.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     issuer: text("issuer").notNull(),
+    credentialNumber: text("credential_number"),
     issuedOn: date("issued_on"),
     expiresOn: date("expires_on"),
     credentialUrl: text("credential_url"),
@@ -528,6 +529,5 @@ export const activities = pgTable(
       .on(t.trainerProfileId, t.startedAt.desc()),
   ],
 );
-
 
 

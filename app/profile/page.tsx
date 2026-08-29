@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import SignOutButton from "@/components/auth/sign-out-button";
 import ProfileForm from "@/components/profile/profile-form";
 import Avatar from "@/components/ui/avatar";
 import Badge from "@/components/ui/badge";
@@ -136,6 +137,56 @@ export default async function ProfilePage() {
             >
               จัดการความปลอดภัย
             </Link>
+          </section>
+
+          {profile.role === "trainer" && (
+            <section aria-labelledby="certification-heading" className="mt-10 border-t border-line pt-7">
+              <h2 id="certification-heading" className="text-xl font-semibold text-ink">
+                ใบรับรองเทรนเนอร์
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                ยื่นเลขที่ใบรับรองและแหล่งตรวจสอบเพื่อรับเครื่องหมายยืนยันบนโปรไฟล์
+              </p>
+              <Link
+                href="/trainer/certifications"
+                className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-brand px-4 font-medium text-brand hover:bg-brand-tint-soft"
+              >
+                จัดการใบรับรอง
+              </Link>
+            </section>
+          )}
+
+          {profile.role === "admin" && (
+            <section aria-labelledby="admin-certification-heading" className="mt-10 border-t border-line pt-7">
+              <h2 id="admin-certification-heading" className="text-xl font-semibold text-ink">
+                งานตรวจสอบของผู้ดูแล
+              </h2>
+              <Link
+                href="/admin/certifications"
+                className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-brand px-4 font-medium text-white hover:bg-brand-bright"
+              >
+                เปิดคิวตรวจใบรับรอง
+              </Link>
+            </section>
+          )}
+
+          {/* Sign Out */}
+          <section
+            aria-labelledby="signout-heading"
+            className="mt-10 border-t border-line pt-7"
+          >
+            <h2
+              id="signout-heading"
+              className="text-xl font-semibold text-ink"
+            >
+              ออกจากระบบ
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              ออกจากระบบบัญชีนี้บนอุปกรณ์เครื่องนี้ คุณจะต้องเข้าสู่ระบบใหม่ในครั้งถัดไป
+            </p>
+            <div className="mt-4 max-w-xs">
+              <SignOutButton />
+            </div>
           </section>
         </main>
       </div>

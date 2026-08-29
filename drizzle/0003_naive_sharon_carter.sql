@@ -1,0 +1,1 @@
+ALTER TABLE "certifications" ADD COLUMN "credential_number" text;

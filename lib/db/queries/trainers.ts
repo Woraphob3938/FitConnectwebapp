@@ -6,6 +6,7 @@ import {
   gte,
   ilike,
   inArray,
+  isNull,
   lte,
   or,
   sql,
@@ -24,6 +25,13 @@ import {
 import type { TrainerSearch } from "@/lib/validations/trainer-search";
 
 export const PAGE_SIZE = 12;
+
+const hasCurrentApprovedCertification = sql<boolean>`exists (
+  select 1 from ${certifications}
+  where ${certifications.trainerProfileId} = ${trainerProfiles.id}
+    and ${certifications.status} = 'approved'
+    and (${certifications.expiresOn} is null or ${certifications.expiresOn} >= CURRENT_DATE)
+)`;
 
 /** Public listing row — everything a trainer card needs. */
 export interface TrainerListItem {
@@ -60,7 +68,7 @@ function listConditions(params: TrainerSearch) {
     conditions.push(gte(trainerProfiles.hourlyRate, params.minPrice));
   if (params.maxPrice !== undefined)
     conditions.push(lte(trainerProfiles.hourlyRate, params.maxPrice));
-  if (params.verified === "1") conditions.push(eq(trainerProfiles.verified, true));
+  if (params.verified === "1") conditions.push(hasCurrentApprovedCertification);
   if (params.minRating !== undefined)
     conditions.push(
       sql`${trainerProfiles.ratingAvg} >= ${String(params.minRating)}`,
@@ -171,7 +179,7 @@ export async function listTrainers(params: TrainerSearch): Promise<{
       hourlyRate: trainerProfiles.hourlyRate,
       ratingAvg: trainerProfiles.ratingAvg,
       reviewCount: trainerProfiles.reviewCount,
-      verified: trainerProfiles.verified,
+      verified: hasCurrentApprovedCertification,
     })
     .from(trainerProfiles)
     .innerJoin(profiles, eq(profiles.id, trainerProfiles.profileId))
@@ -216,6 +224,7 @@ export interface TrainerDetail {
     id: number;
     name: string;
     issuer: string;
+    credentialNumber: string | null;
     issuedOn: string | null;
     expiresOn: string | null;
     credentialUrl: string | null;
@@ -249,7 +258,7 @@ export async function getTrainerBySlug(
       hourlyRate: trainerProfiles.hourlyRate,
       yearsExperience: trainerProfiles.yearsExperience,
       timezone: trainerProfiles.timezone,
-      verified: trainerProfiles.verified,
+      verified: hasCurrentApprovedCertification,
       ratingAvg: trainerProfiles.ratingAvg,
       reviewCount: trainerProfiles.reviewCount,
     })
@@ -273,6 +282,7 @@ export async function getTrainerBySlug(
         id: certifications.id,
         name: certifications.name,
         issuer: certifications.issuer,
+        credentialNumber: certifications.credentialNumber,
         issuedOn: certifications.issuedOn,
         expiresOn: certifications.expiresOn,
         credentialUrl: certifications.credentialUrl,
@@ -282,6 +292,10 @@ export async function getTrainerBySlug(
         and(
           eq(certifications.trainerProfileId, trainer.id),
           eq(certifications.status, "approved"),
+          or(
+            isNull(certifications.expiresOn),
+            gte(certifications.expiresOn, sql`CURRENT_DATE`),
+          ),
         ),
       ),
     db
@@ -327,10 +341,10 @@ export async function getTrainerBySlug(
       issuedOn: c.issuedOn ?? null,
       expiresOn: c.expiresOn ?? null,
       credentialUrl: c.credentialUrl ?? null,
+      credentialNumber: c.credentialNumber ?? null,
     })),
     specialties: specRows.map((s) => ({ id: s.id, nameTh: s.nameTh })),
     weeklyHours: ruleRows,
     reviews: reviewRows,
   };
 }
-
