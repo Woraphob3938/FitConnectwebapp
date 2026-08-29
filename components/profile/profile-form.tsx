@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useRef } from "react";
 import { updateProfileAction, type ProfileFormState } from "@/app/profile/actions";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
@@ -29,36 +29,126 @@ export default function ProfileForm({ displayName, avatarUrl, phone }: Props) {
     initialState,
   );
   const [selectedAvatar, setSelectedAvatar] = useState<string>(avatarUrl ?? "");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError("ขนาดไฟล์ต้องไม่เกิน 5 MB");
+      return;
+    }
+
+    setUploading(true);
+    setUploadError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/upload/avatar", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "เกิดข้อผิดพลาดในการอัปโหลด");
+      }
+
+      setSelectedAvatar(data.url);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "เกิดข้อผิดพลาดในการอัปโหลด";
+      setUploadError(msg);
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  }
 
   return (
     <form action={formAction} className="space-y-6">
-      {/* Avatar Preview & Presets */}
-      <div className="rounded-2xl border border-line bg-surface-muted p-5">
-        <div className="flex items-center gap-4">
-          <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-brand bg-brand-tint text-xl font-bold text-brand shadow-sm">
-            {selectedAvatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={selectedAvatar}
-                alt="Avatar preview"
-                className="size-full object-cover"
-                onError={() => setSelectedAvatar("")}
-              />
-            ) : (
-              <span>{displayName.slice(0, 1).toUpperCase()}</span>
-            )}
+      {/* Avatar Preview & Upload & Presets */}
+      <div className="rounded-2xl border border-line bg-surface-muted p-5 space-y-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-brand bg-brand-tint text-xl font-bold text-brand shadow-sm">
+              {selectedAvatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={selectedAvatar}
+                  alt="Avatar preview"
+                  className="size-full object-cover"
+                  onError={() => setSelectedAvatar("")}
+                />
+              ) : (
+                <span>{displayName.slice(0, 1).toUpperCase()}</span>
+              )}
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-ink">รูปโปรไฟล์ของคุณ</h3>
+              <p className="text-xs text-ink-muted">
+                อัปโหลดรูปภาพใหม่ หรือเลือกจากรูปตัวอย่าง
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-ink">รูปโปรไฟล์ของคุณ</h3>
-            <p className="text-xs text-ink-muted">
-              เลือกจากรูปตัวอย่างด้านล่าง หรือใส่ลิงก์รูปภาพของคุณเอง
-            </p>
+
+          {/* Upload Button */}
+          <div className="flex flex-col items-start sm:items-end gap-1.5">
+            <input
+              type="file"
+              ref={fileInputRef}
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="hidden"
+              onChange={handleFileUpload}
+              disabled={uploading || pending}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading || pending}
+              className="inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-brand-bright active:scale-95 disabled:opacity-50"
+            >
+              {uploading ? (
+                <>
+                  <svg className="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                  </svg>
+                  <span>กำลังอัปโหลด...</span>
+                </>
+              ) : (
+                <>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="size-4"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span>อัปโหลดรูปภาพ</span>
+                </>
+              )}
+            </button>
+            {uploadError && (
+              <p className="text-xs text-danger">{uploadError}</p>
+            )}
           </div>
         </div>
 
         {/* Presets */}
-        <div className="mt-4">
-          <span className="text-xs font-semibold text-ink-muted">เลือกรูปสำเร็จรูป:</span>
+        <div className="border-t border-line/60 pt-3">
+          <span className="text-xs font-semibold text-ink-muted">หรือเลือกรูปสำเร็จรูป:</span>
           <div className="mt-2 flex flex-wrap gap-2">
             {PRESET_AVATARS.map((preset) => (
               <button

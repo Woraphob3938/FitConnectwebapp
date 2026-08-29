@@ -5,6 +5,7 @@ import {
   authViewClassNames,
   thaiErrorLocalization,
 } from "@/components/auth/auth-view-theme";
+import BrandLogo from "@/components/ui/brand-logo";
 
 export const metadata: Metadata = {
   title: "เข้าสู่ระบบ",
@@ -40,9 +41,9 @@ export default function SignInPage() {
       <aside className="hidden bg-brand p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <Link
           href="/"
-          className="w-fit text-xl font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          className="w-fit focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white bg-white/95 rounded-xl px-3 py-1.5 shadow-sm"
         >
-          FitConnect
+          <BrandLogo height={32} />
         </Link>
         <div className="my-16">
           <h1 className="text-4xl font-bold tracking-tight">กลับมาทำเป้าหมายให้สำเร็จ</h1>
@@ -73,9 +74,9 @@ export default function SignInPage() {
       <div className="p-6 sm:p-10 lg:p-12">
         <Link
           href="/"
-          className="mb-10 inline-block text-xl font-bold tracking-tight text-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand lg:hidden"
+          className="mb-10 inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand lg:hidden"
         >
-          FitConnect
+          <BrandLogo height={36} />
         </Link>
         <AuthView
           path="sign-in"

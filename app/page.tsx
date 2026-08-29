@@ -87,10 +87,7 @@ export default async function Home() {
         <Container>
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(380px,0.9fr)] lg:gap-14">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand-tint px-3.5 py-1 text-xs font-semibold text-brand">
-                <span>🌟 แพลตฟอร์มเทรนเนอร์ส่วนตัวอันดับ 1</span>
-              </div>
-              <h1 className="mt-4 [overflow-wrap:anywhere] text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl">
+              <h1 className="[overflow-wrap:anywhere] text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl">
                 หาเทรนเนอร์ที่เข้าใจ{" "}
                 <span className="text-brand">เป้าหมายของคุณ</span>
               </h1>
@@ -180,7 +177,7 @@ export default async function Home() {
               </Link>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {topTrainers.map((trainer) => (
                 <TrainerCard key={trainer.id} trainer={trainer} />
               ))}

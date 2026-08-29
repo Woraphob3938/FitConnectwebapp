@@ -53,3 +53,19 @@ test("profile input rejects invalid names and URLs", () => {
     false,
   );
 });
+
+test("profile input accepts uploaded relative paths", () => {
+  assert.deepEqual(
+    profileInputSchema.parse({
+      displayName: "สมชาย ใจดี",
+      avatarUrl: "/uploads/avatars/avatar-12345.jpg",
+      phone: "0812345678",
+    }),
+    {
+      displayName: "สมชาย ใจดี",
+      avatarUrl: "/uploads/avatars/avatar-12345.jpg",
+      phone: "0812345678",
+    },
+  );
+});
+

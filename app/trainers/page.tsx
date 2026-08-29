@@ -127,7 +127,7 @@ export default async function TrainersPage({ searchParams }: Props) {
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
               {items.map((trainer) => (
                 <TrainerCard key={trainer.id} trainer={trainer} />
               ))}

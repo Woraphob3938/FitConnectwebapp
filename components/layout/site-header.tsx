@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Container from "@/components/ui/container";
 import AuthStatus from "@/components/layout/auth-status";
+import BrandLogo from "@/components/ui/brand-logo";
 
 export default function SiteHeader() {
   return (
@@ -8,14 +9,9 @@ export default function SiteHeader() {
       <Container className="flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex min-h-11 shrink-0 items-center text-lg font-bold tracking-tight text-brand active:text-brand-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:text-xl"
+          className="inline-flex min-h-11 shrink-0 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          <span className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-brand text-xs font-bold text-white shadow-sm">
-              FC
-            </span>
-            <span>FitConnect</span>
-          </span>
+          <BrandLogo height={34} priority />
         </Link>
 
         {/* Desktop Navigation Links */}

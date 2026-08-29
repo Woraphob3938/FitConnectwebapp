@@ -2,6 +2,7 @@ import { z } from "zod";
 
 function isWebUrl(value: string) {
   if (value === "") return true;
+  if (value.startsWith("/uploads/") || value.startsWith("/")) return true;
   try {
     return ["http:", "https:"].includes(new URL(value).protocol);
   } catch {

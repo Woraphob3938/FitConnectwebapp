@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { AuthLocalization } from "@neondatabase/auth-ui";
 import { cn } from "@/lib/utils";
+import BrandLogo from "@/components/ui/brand-logo";
 
 /**
  * Thai error + fallback strings shared by every auth view.
@@ -64,9 +65,9 @@ export function AuthCardShell({
     <div className={cn("mx-auto w-full", wide ? "max-w-3xl" : "max-w-md")}>
       <Link
         href="/"
-        className="mb-8 inline-block text-xl font-bold tracking-tight text-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+        className="mb-8 inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
       >
-        FitConnect
+        <BrandLogo height={36} />
       </Link>
       <div className="rounded-2xl border border-line bg-background p-6 sm:p-10">
         {children}

@@ -143,7 +143,7 @@ async function hydrateListItems(
 
   return rows.map((r) => ({
     ...r,
-    imageUrl: firstMedia.get(r.id) ?? null,
+    imageUrl: firstMedia.get(r.id) ?? r.avatarUrl ?? null,
     specialties: specRows
       .filter((s) => s.trainerProfileId === r.id)
       .map((s) => ({ id: s.id, nameTh: s.nameTh })),
