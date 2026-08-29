@@ -1,7 +1,13 @@
 "use client";
 
-import { NeonAuthUIProvider } from "@neondatabase/auth-ui";
+import { NeonAuthUIProvider, authLocalization } from "@neondatabase/auth-ui";
 import { authClient } from "@/lib/auth/client";
+import { thaiErrorLocalization } from "@/components/auth/auth-view-theme";
+
+const globalLocalization = {
+  ...authLocalization,
+  ...thaiErrorLocalization,
+};
 
 /**
  * Wraps auth pages with the Neon Auth UI provider.
@@ -15,7 +21,13 @@ export default function AuthProvider({
   children: React.ReactNode;
 }) {
   return (
-    <NeonAuthUIProvider authClient={authClient} redirectTo="/" className="w-full">
+    <NeonAuthUIProvider
+      authClient={authClient}
+      redirectTo="/"
+      localization={globalLocalization}
+      localizeErrors={true}
+      className="w-full"
+    >
       {children}
     </NeonAuthUIProvider>
   );

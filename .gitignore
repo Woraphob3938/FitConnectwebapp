@@ -52,3 +52,9 @@ next-env.d.ts
 # uploads
 /public/uploads/
 
+# local scratch & editor files
+/.serena/
+/output/
+/tmp/
+/.cursor/
+

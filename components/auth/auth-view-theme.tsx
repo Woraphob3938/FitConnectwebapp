@@ -7,24 +7,39 @@ import BrandLogo from "@/components/ui/brand-logo";
 /**
  * Thai error + fallback strings shared by every auth view.
  * Only overrides — pages spread `...authLocalization` (English defaults) first.
+ * Enhanced with clear, actionable instructions on how to fix each error.
  */
 export const thaiErrorLocalization: Partial<AuthLocalization> = {
-  IS_INVALID: "ไม่ถูกต้อง",
-  IS_REQUIRED: "จำเป็นต้องกรอก",
-  UNEXPECTED_ERROR: "เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองอีกครั้ง",
-  INVALID_EMAIL_OR_PASSWORD: "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
-  INVALID_EMAIL: "รูปแบบอีเมลไม่ถูกต้อง",
-  USER_NOT_FOUND: "ไม่พบบัญชีนี้ในระบบ",
-  INVALID_PASSWORD: "รหัสผ่านไม่ถูกต้อง",
-  PASSWORD_TOO_SHORT: "รหัสผ่านสั้นเกินไป",
-  PASSWORD_TOO_LONG: "รหัสผ่านยาวเกินไป",
+  IS_INVALID: "รูปแบบข้อมูลไม่ถูกต้อง กรุณาตรวจสอบและกรอกใหม่อีกครั้ง",
+  IS_REQUIRED: "จำเป็นต้องกรอกข้อมูลในช่องนี้",
+  UNEXPECTED_ERROR:
+    "เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
+  INVALID_EMAIL_OR_PASSWORD:
+    "อีเมลหรือรหัสผ่านไม่ถูกต้อง — กรุณาตรวจสอบการสะกด, ตัวพิมพ์เล็ก-ใหญ่ หรือกด 'ลืมรหัสผ่าน?' เพื่อตั้งรหัสใหม่",
+  INVALID_EMAIL:
+    "รูปแบบอีเมลไม่ถูกต้อง — กรุณากรอกในรูปแบบ name@example.com (ต้องมีเครื่องหมาย @ และชื่อโดเมน)",
+  USER_NOT_FOUND:
+    "ไม่พบบัญชีนี้ในระบบ — กรุณาตรวจสอบอีเมลที่ใช้สมัคร หรือกด 'สมัครสมาชิก' หากยังไม่มีบัญชี",
+  ACCOUNT_NOT_FOUND:
+    "ไม่พบบัญชีนี้ในระบบ — กรุณาตรวจสอบอีเมล หรือกด 'สมัครสมาชิก'",
+  INVALID_PASSWORD:
+    "รหัสผ่านไม่ถูกต้อง — กรุณาตรวจสอบตัวพิมพ์เล็ก-ใหญ่ (Caps Lock) หรือกด 'ลืมรหัสผ่าน?' เพื่อรีเซ็ตรหัสผ่านใหม่",
+  PASSWORD_TOO_SHORT: "รหัสผ่านต้องมีความยาวอย่างน้อย 8 ตัวอักษรขึ้นไป",
+  PASSWORD_TOO_LONG: "รหัสผ่านยาวเกินกำหนด (ไม่เกิน 128 ตัวอักษร)",
   PASSWORD_COMPROMISED:
-    "รหัสผ่านนี้ปรากฏในข้อมูลที่ถูกละเมิด กรุณาใช้รหัสผ่านอื่น",
-  TOO_MANY_ATTEMPTS: "พยายามหลายครั้งเกินไป กรุณาลองอีกครั้งภายหลัง",
-  EMAIL_NOT_VERIFIED: "อีเมลยังไม่ได้รับการยืนยัน",
-  EMAIL_VERIFICATION_REQUIRED: "กรุณายืนยันอีเมลก่อนเข้าใช้งาน",
-  USERNAME_IS_ALREADY_TAKEN: "ชื่อผู้ใช้นี้ถูกใช้แล้ว กรุณาลองใหม่",
-  FAILED_TO_UPDATE_USER: "บันทึกข้อมูลไม่สำเร็จ กรุณาลองอีกครั้ง",
+    "รหัสผ่านนี้มีความเสี่ยงสูง กรุณากด 'ลืมรหัสผ่าน?' เพื่อเปลี่ยนเป็นรหัสผ่านที่ปลอดภัย",
+  TOO_MANY_ATTEMPTS:
+    "พยายามเข้าสู่ระบบผิดหลายครั้งเกินไป — เพื่อความปลอดภัย กรุณารอสักครู่ (1-2 นาที) แล้วลองใหม่อีกครั้ง หรือใช้เมนูลืมรหัสผ่าน",
+  EMAIL_NOT_VERIFIED:
+    "อีเมลนี้ยังไม่ได้รับการยืนยัน — กรุณาตรวจสอบกล่องจดหมายของคุณและกดยืนยันเพื่อเปิดใช้งานบัญชี",
+  EMAIL_VERIFICATION_REQUIRED: "จำเป็นต้องยืนยันอีเมลก่อนเข้าสู่ระบบ",
+  USERNAME_IS_ALREADY_TAKEN: "ชื่อผู้ใช้นี้ถูกใช้งานแล้ว กรุณาเลือกชื่ออื่น",
+  FAILED_TO_UPDATE_USER: "บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+  EMAIL_REQUIRED: "กรุณากรอกอีเมลที่ใช้สมัครบัญชี (เช่น name@example.com)",
+  PASSWORD_REQUIRED: "กรุณากรอกรหัสผ่าน (ความยาวอย่างน้อย 8 ตัวอักษร)",
+  CONFIRM_PASSWORD_REQUIRED: "กรุณายืนยันรหัสผ่านให้ตรงกัน",
+  PASSWORDS_DO_NOT_MATCH:
+    "รหัสผ่านทั้งสองช่องไม่ตรงกัน กรุณาตรวจสอบและกรอกใหม่อีกครั้ง",
 };
 
 /**
@@ -39,9 +54,10 @@ export const authViewClassNames = {
   form: {
     base: "gap-5",
     label: "text-sm font-medium text-ink",
-    input: "h-12 rounded-lg border-line bg-background px-4 text-base shadow-none",
+    input: "h-12 rounded-lg border-line bg-background px-4 text-base shadow-none focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand",
+    error: "text-xs font-medium text-danger mt-1.5 leading-snug",
     primaryButton:
-      "h-12 rounded-lg bg-brand text-base font-semibold text-white hover:bg-brand-bright",
+      "h-12 rounded-lg bg-brand text-base font-semibold text-white hover:bg-brand-bright transition-colors cursor-pointer",
     forgotPasswordLink:
       "font-medium text-brand underline-offset-4 hover:text-brand-bright",
   },
@@ -51,18 +67,31 @@ export const authViewClassNames = {
 
 /**
  * White card shell used by the simple auth pages (sign-up, forgot/reset
- * password, account) so they match the sign-in card. `wide` widens the card
- * for the account management view.
+ * password, account) so they match the sign-in card. `wide` or `size` adjusts
+ * the maximum width.
  */
 export function AuthCardShell({
   wide,
+  size,
+  className,
   children,
 }: {
   wide?: boolean;
+  size?: "md" | "lg" | "xl" | "wide";
+  className?: string;
   children: ReactNode;
 }) {
+  const sizeClass =
+    size === "xl"
+      ? "max-w-xl"
+      : size === "lg"
+        ? "max-w-lg"
+        : size === "wide" || wide
+          ? "max-w-3xl"
+          : "max-w-md";
+
   return (
-    <div className={cn("mx-auto w-full", wide ? "max-w-3xl" : "max-w-md")}>
+    <div className={cn("mx-auto w-full", sizeClass, className)}>
       <Link
         href="/"
         className="mb-8 inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"

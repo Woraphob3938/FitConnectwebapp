@@ -15,13 +15,14 @@ const localization = {
   ...authLocalization,
   ...thaiErrorLocalization,
   FORGOT_PASSWORD: "ลืมรหัสผ่าน",
-  FORGOT_PASSWORD_DESCRIPTION: "กรอกอีเมลเพื่อรับลิงก์รีเซ็ตรหัสผ่าน",
+  FORGOT_PASSWORD_DESCRIPTION: "กรอกอีเมลของคุณเพื่อรับลิงก์สำหรับตั้งรหัสผ่านใหม่",
   FORGOT_PASSWORD_ACTION: "ส่งลิงก์รีเซ็ตรหัสผ่าน",
-  FORGOT_PASSWORD_EMAIL: "ตรวจสอบอีเมลของคุณเพื่อกดลิงก์รีเซ็ตรหัสผ่าน",
-  GO_BACK: "ย้อนกลับ",
+  FORGOT_PASSWORD_EMAIL: "ระบบได้ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลของคุณแล้ว กรุณาตรวจสอบกล่องข้อความ",
+  GO_BACK: "ย้อนกลับไปหน้าเข้าสู่ระบบ",
   EMAIL: "อีเมล",
   EMAIL_PLACEHOLDER: "name@example.com",
-  EMAIL_REQUIRED: "กรุณากรอกอีเมล",
+  EMAIL_REQUIRED: "กรุณากรอกอีเมลที่ใช้สมัครบัญชี (เช่น name@example.com)",
+  INVALID_EMAIL: "รูปแบบอีเมลไม่ถูกต้อง กรุณากรอกในรูปแบบ name@example.com",
 };
 
 export default function ForgotPasswordPage() {
