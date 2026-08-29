@@ -40,6 +40,7 @@ yarn-error.log*
 # DeepSeek Harness local session logs (contain full file snapshots — never commit)
 session.jsonl
 dsh-*.log
+.hallmark/
 
 # vercel
 .vercel

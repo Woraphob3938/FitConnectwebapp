@@ -10,12 +10,14 @@ const selectClasses =
 interface TrainerFiltersProps {
   specialties: { id: number; nameTh: string }[];
   params: TrainerSearch;
+  onApplied?: () => void;
 }
 
 /** Stateless GET filter form — rendered twice (mobile drawer + desktop sidebar). */
 export default function TrainerFilters({
   specialties,
   params,
+  onApplied,
 }: TrainerFiltersProps) {
   const hasFilters =
     Boolean(
@@ -29,7 +31,7 @@ export default function TrainerFilters({
     );
 
   return (
-    <form action="/trainers" method="get" className="space-y-4">
+    <form action="/trainers" method="get" onSubmit={onApplied} className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="f-q">ค้นหา</Label>
         <Input

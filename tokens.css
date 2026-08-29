@@ -1,0 +1,9 @@
+:root {
+  --color-paper: var(--color-background);
+  --color-paper-muted: var(--color-surface-muted);
+  --color-accent: var(--color-brand);
+  --color-accent-ink: #ffffff;
+  --color-focus: var(--color-brand);
+  --dur-short: 180ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

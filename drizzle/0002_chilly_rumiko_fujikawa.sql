@@ -1,0 +1,3 @@
+ALTER TABLE "activities" ADD COLUMN "trainer_profile_id" bigint;--> statement-breakpoint
+ALTER TABLE "activities" ADD CONSTRAINT "activities_trainer_profile_id_trainer_profiles_id_fk" FOREIGN KEY ("trainer_profile_id") REFERENCES "public"."trainer_profiles"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "activities_trainer_started_idx" ON "activities" USING btree ("trainer_profile_id","started_at" DESC NULLS LAST);

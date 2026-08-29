@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import Container from "@/components/ui/container";
+import MobileFilterDrawer from "@/components/trainer/mobile-filter-drawer";
 import TrainerCard from "@/components/trainer/trainer-card";
 import TrainerFilters from "@/components/trainer/trainer-filters";
 import { db } from "@/lib/db";
@@ -60,30 +61,48 @@ export default async function TrainersPage({ searchParams }: Props) {
   ]);
   const { items, total, page, totalPages } = result;
 
-  return (
-    <Container className="py-8 sm:py-10">
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-        ค้นหาเทรนเนอร์
-      </h1>
-      <p className="mt-1 text-sm text-ink-muted" aria-live="polite">
-        พบ {total.toLocaleString("th-TH")} เทรนเนอร์
-      </p>
+  const quickPills = [
+    { label: "ทั้งหมด", query: buildQuery(params, { verified: undefined, minRating: undefined, specialty: undefined }) },
+    { label: "🛡️ ยืนยันแล้ว", query: buildQuery(params, { verified: "1" }), active: params.verified === "1" },
+    { label: "⭐ 4.5+ ขึ้นไป", query: buildQuery(params, { minRating: 4.5 }), active: params.minRating === 4.5 },
+    { label: "💰 ไม่เกิน 1,000฿", query: buildQuery(params, { maxPrice: 100000 }), active: params.maxPrice === 100000 },
+  ];
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[270px_minmax(0,1fr)]">
-        {/* Mobile filters */}
-        <details className="lg:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink">
-            ตัวกรอง
-            <span aria-hidden="true">▾</span>
-          </summary>
-          <div className="mt-3 rounded-xl border border-line p-4">
-            <TrainerFilters specialties={specialtyRows} params={params} />
-          </div>
-        </details>
+  return (
+    <Container className="py-6 sm:py-10">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          ค้นหาเทรนเนอร์
+        </h1>
+        <p className="text-sm text-ink-muted" aria-live="polite">
+          พบ {total.toLocaleString("th-TH")} เทรนเนอร์ที่พร้อมดูแลคุณ
+        </p>
+      </div>
+
+      {/* Quick Filter Pills (Horizontal Scroll on Mobile) */}
+      <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {quickPills.map((pill) => (
+          <Link
+            key={pill.label}
+            href={pill.query}
+            className={`inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              pill.active
+                ? "bg-brand text-white shadow-xs"
+                : "border border-line bg-background text-ink hover:border-brand/40 hover:bg-brand-tint-soft"
+            }`}
+          >
+            {pill.label}
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+        {/* Mobile filter drawer trigger */}
+        <MobileFilterDrawer specialties={specialtyRows} params={params} />
 
         {/* Desktop sidebar */}
         <aside className="hidden lg:block">
-          <div className="sticky top-6 rounded-xl border border-line bg-background p-5">
+          <div className="sticky top-24 rounded-xl border border-line bg-background p-5 shadow-xs">
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-muted">
               ตัวกรอง
             </h2>

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Container from "@/components/ui/container";
 import Badge from "@/components/ui/badge";
-import Button from "@/components/ui/button";
+import BookingPanel from "@/components/trainer/booking-panel";
 import RatingStars from "@/components/trainer/rating-stars";
 import Avatar from "@/components/ui/avatar";
+import { getSessionWithProfile } from "@/lib/auth/profile";
 import { getTrainerBySlug } from "@/lib/db/queries/trainers";
 import { formatDateTh, formatThb, formatTime, weekdayNameTh } from "@/lib/format";
 
@@ -26,6 +27,10 @@ export default async function TrainerProfilePage({ params }: Props) {
   const { slug } = await params;
   const trainer = await getTrainerBySlug(slug);
   if (!trainer) notFound();
+
+  const session = await getSessionWithProfile();
+  const isAuthed = Boolean(session?.user);
+  const isOwnTrainer = session?.user?.id === trainer.profileId;
 
   return (
     <>
@@ -60,7 +65,7 @@ export default async function TrainerProfilePage({ params }: Props) {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
           {/* Main column */}
           <div className="space-y-10">
             <section aria-labelledby="bio-heading">
@@ -158,12 +163,35 @@ export default async function TrainerProfilePage({ params }: Props) {
                       src={m.url}
                       alt={m.altText ?? `ภาพที่ ${index + 1} ของ ${trainer.displayName}`}
                       loading="lazy"
-                      className="aspect-square w-full rounded-lg object-cover"
+                      className="aspect-square w-full rounded-lg object-cover shadow-sm transition-transform hover:scale-[1.02]"
                     />
                   ))}
                 </div>
               </section>
             )}
+
+            {/* Weekly schedule visible on mobile */}
+            <section className="lg:hidden" aria-labelledby="mobile-schedule-heading">
+              <h2 id="mobile-schedule-heading" className="text-xl font-semibold text-ink">
+                ตารางประจำสัปดาห์
+              </h2>
+              {trainer.weeklyHours.length === 0 ? (
+                <p className="mt-3 text-sm text-ink-muted">ยังไม่ระบุตาราง</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-line rounded-xl border border-line p-4 text-sm">
+                  {trainer.weeklyHours.map((rule, index) => (
+                    <li key={index} className="flex justify-between py-2 first:pt-0 last:pb-0">
+                      <span className="font-medium text-ink">
+                        {weekdayNameTh(rule.weekday)}
+                      </span>
+                      <span className="text-ink-muted">
+                        {formatTime(rule.startTime)} – {formatTime(rule.endTime)} น.
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
             <section aria-labelledby="reviews-heading">
               <h2 id="reviews-heading" className="text-xl font-semibold text-ink">
@@ -190,24 +218,45 @@ export default async function TrainerProfilePage({ params }: Props) {
               )}
             </section>
 
+            {/* Mobile Booking Anchor Section */}
+            <section id="booking-section" className="lg:hidden scroll-mt-20 rounded-2xl border-2 border-brand/20 bg-brand-tint-soft p-5">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <span className="text-sm font-medium text-ink-muted">อัตราต่อชั่วโมง</span>
+                <span className="text-2xl font-bold text-brand">
+                  {formatThb(trainer.hourlyRate)}
+                </span>
+              </div>
+              <div className="mt-4">
+                <BookingPanel
+                  trainerProfileId={trainer.id}
+                  hourlyRate={trainer.hourlyRate}
+                  trainerName={trainer.displayName}
+                  isAuthed={isAuthed}
+                  isOwnTrainer={isOwnTrainer}
+                />
+              </div>
+            </section>
           </div>
 
-          {/* Sidebar */}
-          <aside className="space-y-6 lg:order-last">
-            <div className="rounded-xl border border-line p-5 shadow-sm">
+          {/* Desktop Sticky Sidebar */}
+          <aside className="hidden space-y-6 lg:block">
+            <div className="sticky top-24 rounded-xl border border-line bg-background p-5 shadow-sm">
               <div className="text-sm text-ink-muted">อัตราต่อชั่วโมง</div>
               <div className="mt-1 text-2xl font-bold text-brand">
                 {formatThb(trainer.hourlyRate)}
               </div>
-              <Button size="lg" disabled className="mt-4 w-full" title="ระบบจองจะเปิดใช้งานในเฟสถัดไป">
-                จองเซสชัน
-              </Button>
-              <p className="mt-2 text-center text-xs text-ink-muted">
-                ระบบจองและชำระเงินกำลังพัฒนา
-              </p>
+              <div className="mt-4">
+                <BookingPanel
+                  trainerProfileId={trainer.id}
+                  hourlyRate={trainer.hourlyRate}
+                  trainerName={trainer.displayName}
+                  isAuthed={isAuthed}
+                  isOwnTrainer={isOwnTrainer}
+                />
+              </div>
             </div>
 
-            <div className="rounded-xl border border-line p-5">
+            <div className="rounded-xl border border-line bg-background p-5">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
                 ตารางประจำสัปดาห์
               </h2>
@@ -221,7 +270,7 @@ export default async function TrainerProfilePage({ params }: Props) {
                         {weekdayNameTh(rule.weekday)}
                       </span>
                       <span className="text-ink-muted">
-                        {formatTime(rule.startTime)} – {formatTime(rule.endTime)}
+                        {formatTime(rule.startTime)} – {formatTime(rule.endTime)} น.
                       </span>
                     </li>
                   ))}
@@ -230,6 +279,27 @@ export default async function TrainerProfilePage({ params }: Props) {
             </div>
           </aside>
         </div>
+
+        {/* Mobile Sticky Bottom Booking Bar */}
+        {!isOwnTrainer && (
+          <div className="fixed bottom-16 left-0 right-0 z-30 border-t border-line bg-background/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur-md lg:hidden">
+            <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+              <div>
+                <span className="text-xs text-ink-muted">เริ่มต้น</span>
+                <div className="text-lg font-bold leading-tight text-brand">
+                  {formatThb(trainer.hourlyRate)}
+                  <span className="text-xs font-normal text-ink-muted"> /ชม.</span>
+                </div>
+              </div>
+              <a
+                href="#booking-section"
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-brand px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-bright active:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                จองเซสชันนี้
+              </a>
+            </div>
+          </div>
+        )}
       </Container>
     </>
   );

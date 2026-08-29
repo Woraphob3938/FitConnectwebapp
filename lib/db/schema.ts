@@ -82,6 +82,8 @@ export const notificationType = pgEnum("notification_type", [
   "cert_decision",
 ]);
 
+export const activityType = pgEnum("activity_type", ["walk", "run", "cycle"]);
+
 /* --------------------------------- tables --------------------------------- */
 
 export const profiles = pgTable(
@@ -469,6 +471,61 @@ export const notifications = pgTable(
     index("notifications_unread_idx")
       .on(t.profileId)
       .where(sql`${t.readAt} IS NULL`),
+  ],
+);
+
+/**
+ * GPS-tracked activities (Strava-style route recording).
+ * - `route` is the only schemaless payload: [[lng, lat, t, accuracy?], …]
+ *   JSONB per architecture §1.7. Everything else is exact, queryable fact.
+ * - distance/duration are server-recomputed from the route + timestamps on
+ *   save (same trust model as bookings.price_amount) — never client-writable.
+ * - avg speed / pace are derived at read time, never stored (§1.2).
+ * - Routes are private: readable/writable only by the owning profile (§13).
+ */
+export const activities = pgTable(
+  "activities",
+  {
+    id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+    profileId: text("profile_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    /**
+     * Optional link to the trainer this session was done with. Null = solo
+     * activity. Trainers may list activities pointing at their own profile
+     * only — the FK is the visibility boundary (architecture §13).
+     */
+    trainerProfileId: bigint("trainer_profile_id", { mode: "number" }).references(
+      () => trainerProfiles.id,
+      { onDelete: "set null" },
+    ),
+    type: activityType("type").notNull(),
+    title: text("title"),
+    note: text("note"),
+    /** Ordered [[lng, lat, epochMs], …] — GeoJSON point order, sparse by design. */
+    route: jsonb("route").notNull(),
+    /** Meters, integer — recomputed server-side via Haversine from `route`. */
+    distanceM: integer("distance_m").notNull(),
+    /** Seconds, integer — elapsed recording time, recomputed server-side. */
+    durationS: integer("duration_s").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    endedAt: timestamp("ended_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("activities_time_order", sql`${t.endedAt} > ${t.startedAt}`),
+    check("activities_distance_nonnegative", sql`${t.distanceM} >= 0`),
+    check("activities_duration_nonnegative", sql`${t.durationS} >= 0`),
+    check("activities_title_len", sql`${t.title} IS NULL OR char_length(${t.title}) BETWEEN 1 AND 120`),
+    check("activities_note_len", sql`${t.note} IS NULL OR char_length(${t.note}) <= 2000`),
+    check(
+      "activities_route_shape",
+      sql`jsonb_typeof(${t.route}) = 'array' AND jsonb_array_length(${t.route}) BETWEEN 2 AND 20000`,
+    ),
+    index("activities_profile_started_idx").on(t.profileId, t.startedAt.desc()),
+    index("activities_trainer_started_idx")
+      .on(t.trainerProfileId, t.startedAt.desc()),
   ],
 );
 
